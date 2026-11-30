@@ -25,7 +25,7 @@ const createUser = async (name, email, passwordHash) => {
 
 const findUserByEmail = async (email) => {
   const query = `
-        SELECT u.user_id, u.email, u.password_hash, r.role_name
+        SELECT u.user_id, u.name, u.email, u.password_hash, r.role_name
         FROM users u
         JOIN roles r ON u.role_id = r.role_id
         WHERE u.email = $1`;
@@ -56,4 +56,20 @@ const authenticateUser = async (email, password) => {
   return user;
 };
 
-export { createUser, authenticateUser };
+const getAllUsers = async () => {
+  const query = `
+    SELECT
+    users.user_id,
+    users.name,
+    users.email,
+    users.role_id,
+    roles.role_name
+    FROM users
+    INNER JOIN roles ON roles.role_id = users.role_id`;
+
+  const results = await db.query(query);
+
+  return results.rows;
+};
+
+export { createUser, authenticateUser, getAllUsers };

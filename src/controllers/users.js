@@ -1,6 +1,6 @@
 import bcrypt from "bcrypt";
 import { body, validationResult } from "express-validator";
-import { createUser, authenticateUser } from "../models/users.js";
+import { createUser, authenticateUser, getAllUsers } from "../models/users.js";
 
 const userRegistrationValidation = [
   body("name")
@@ -103,12 +103,13 @@ const processLogout = async (req, res) => {
   res.redirect("/login");
 };
 
-const requireLogin = async (req, res, next) => {
-  if (!req.session.user || !req.session) {
-    req.flash('error', 'You need to be logged!');
-    return res.redirect('/login');
-  } 
-    next()
+const requireLogin = (req, res, next) => {
+  if (!req.session || !req.session.user) {
+    req.flash("error", "You need to be logged in!");
+    return res.redirect("/login");
+  }
+
+  next();
 };
 
 const showDashboard = async (req, res) => {
@@ -132,11 +133,21 @@ const requireRole = (role) => {  //aqui va el rol necesario
     // Check if user's role matches the required role
     if (req.session.user.role_name !== role) {
       req.flash("error", "You do not have permission to access this page.");
-      return res.redirect("/");
+      return res.redirect("/dashboard");
     }
 
     next();
   };
+};
+
+const showUsersPage = async (req, res, next) => {
+  try {
+    const users = await getAllUsers();
+
+    return res.render("users", { title: "Users List", users });
+  } catch (error) {
+    next(error);
+  }
 };
 
 export {
@@ -149,4 +160,5 @@ export {
   requireLogin,
   showDashboard,
   requireRole,
+  showUsersPage
 };

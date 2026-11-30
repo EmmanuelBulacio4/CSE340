@@ -11,6 +11,10 @@
         <p>Username: <%= email %>
         </p>
 
+        <% if (user && user.role_name === 'admin') { %>
+            <p><a href="/users">Users List</a></p>
+        <% } %>
+
     </main>
 
     <%- include('partials/footer') %>
