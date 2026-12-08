@@ -72,4 +72,60 @@ const getAllUsers = async () => {
   return results.rows;
 };
 
-export { createUser, authenticateUser, getAllUsers };
+const assignVolunteerToProject = async (projectId, userId) => {
+  const query = `
+    INSERT INTO project_volunteers (project_id, user_id)
+    VALUES ($1, $2)
+    ON CONFLICT (project_id, user_id) DO NOTHING;
+    `;
+
+  const result = await db.query(query, [projectId, userId]);
+  return result.rowCount > 0;
+};
+
+const deleteProjectFromUser = async (projectId, userId) => {
+  const query = `
+    DELETE FROM project_volunteers
+    WHERE project_id = $1 AND user_id = $2`;
+
+  const result = await db.query(query, [projectId, userId]);
+  return result.rowCount > 0;
+};
+
+const getprojectVolunteersByUserId = async (userId) => {
+  const query = `
+    SELECT p.project_id, p.p_title, p.p_description, p.p_location, p.p_date
+    FROM projects p
+    INNER JOIN project_volunteers pv
+      ON pv.project_id = p.project_id
+    WHERE pv.user_id = $1
+    ORDER BY p.p_date, p.p_title;
+  `;
+
+  const result = await db.query(query, [userId]);
+
+  return result.rows;
+};
+
+const isVolunteer = async (projectId, userId) => {
+  const query = `
+    SELECT EXISTS (
+      SELECT 1
+      FROM project_volunteers
+      WHERE user_id = $1 AND project_id = $2
+    ) AS is_volunteer;
+  `;
+
+  const result = await db.query(query, [userId, projectId]);
+  return result.rows[0].is_volunteer;
+};
+
+export {
+  createUser,
+  authenticateUser,
+  getAllUsers,
+  assignVolunteerToProject,
+  deleteProjectFromUser,
+  getprojectVolunteersByUserId,
+  isVolunteer,
+};

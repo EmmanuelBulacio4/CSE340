@@ -1,6 +1,14 @@
 import bcrypt from "bcrypt";
 import { body, validationResult } from "express-validator";
-import { createUser, authenticateUser, getAllUsers } from "../models/users.js";
+import {
+  createUser,
+  authenticateUser,
+  getAllUsers,
+  assignVolunteerToProject,
+  deleteProjectFromUser,
+  getprojectVolunteersByUserId,
+} from "../models/users.js";
+import { getProjectDetails } from "../models/projects.js";
 
 const userRegistrationValidation = [
   body("name")
@@ -114,12 +122,62 @@ const requireLogin = (req, res, next) => {
 
 const showDashboard = async (req, res) => {
   const user = req.session.user;
+  const projects = await getprojectVolunteersByUserId(user.user_id);
 
-  res.render('dashboard', {
-    title: 'Dashboard',
+  res.render("dashboard", {
+    title: "Dashboard",
     name: user.name,
-    email: user.email
+    email: user.email,
+    projects,
   });
+};
+
+const getProjectIdFromRequest = async (req) => {
+  const projectId = Number(req.params.projectId);
+  if (!Number.isSafeInteger(projectId) || projectId < 1) {
+    const error = new Error("Project not found");
+    error.status = 404;
+    throw error;
+  }
+
+  const project = await getProjectDetails(projectId);
+  if (!project) {
+    const error = new Error("Project not found");
+    error.status = 404;
+    throw error;
+  }
+
+  return projectId;
+};
+
+const processVolunteerSignup = async (req, res) => {
+  const projectId = await getProjectIdFromRequest(req);
+  const userId = req.session.user.user_id;
+  const wasAdded = await assignVolunteerToProject(projectId, userId);
+
+  req.flash(
+    "success",
+    wasAdded
+      ? "You are now volunteering for this project."
+      : "You are already volunteering for this project."
+  );
+  res.redirect(`/project/${projectId}`);
+};
+
+const processVolunteerRemoval = async (req, res) => {
+  const projectId = await getProjectIdFromRequest(req);
+  await deleteProjectFromUser(projectId, req.session.user.user_id);
+
+  req.flash("success", "You are no longer volunteering for this project.");
+  res.redirect(`/project/${projectId}`);
+};
+
+const processDashboardVolunteerRemoval = async (req, res) => {
+  const projectId = await getProjectIdFromRequest(req);
+  await deleteProjectFromUser(projectId, req.session.user.user_id);
+
+  req.flash("success", "You are no longer volunteering for this project.");
+  res.redirect("/dashboard");
 };
 
 const requireRole = (role) => {  //aqui va el rol necesario
@@ -159,6 +217,9 @@ export {
   processLogout,
   requireLogin,
   showDashboard,
+  processVolunteerSignup,
+  processVolunteerRemoval,
+  processDashboardVolunteerRemoval,
   requireRole,
   showUsersPage
 };

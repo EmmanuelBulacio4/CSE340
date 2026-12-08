@@ -11,6 +11,27 @@
         <p>Username: <%= email %>
         </p>
 
+        <h3>Projects you are volunteering for</h3>
+        <% if (projects.length > 0) { %>
+            <ul>
+                <% projects.forEach(project => { %>
+                    <li>
+                        <div>
+                            <a href="/project/<%= project.project_id %>">
+                                <%= project.p_title %>
+                            </a>
+                            <p><%= project.p_location %>, <%= new Date(project.p_date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) %></p>
+                        </div>
+                        <form action="/dashboard/project/<%= project.project_id %>/remove-volunteer" method="POST">
+                            <button type="submit">Remove yourself</button>
+                        </form>
+                    </li>
+                <% }); %>
+            </ul>
+        <% } else { %>
+            <p>You have not signed up for any projects yet.</p>
+        <% } %>
+
         <% if (user && user.role_name === 'admin') { %>
             <p><a href="/users">Users List</a></p>
         <% } %>

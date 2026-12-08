@@ -37,6 +37,21 @@
                 <% }); %>
         </div>
 
+        <% if (user) { %>
+            <section aria-labelledby="volunteer-heading">
+                <h3 id="volunteer-heading">Volunteer</h3>
+                <% if (userIsVolunteer) { %>
+                    <p>You are volunteering for this project.</p>
+                    <form action="/project/<%= project.project_id %>/unvolunteer" method="POST">
+                        <button type="submit">Remove yourself as a volunteer</button>
+                    </form>
+                <% } else { %>
+                    <form action="/project/<%= project.project_id %>/volunteer" method="POST">
+                        <button type="submit">Volunteer for this project</button>
+                    </form>
+                <% } %>
+            </section>
+        <% } %>
 
         <% if (user && user.role_name==='admin' ) { %>
             <p><a class="anchor" href="/assign-categories/<%= project.project_id %>">Edit Categories</a></p>

@@ -42,6 +42,9 @@ import {
   processLogout,
   requireLogin,
   showDashboard,
+  processVolunteerSignup,
+  processVolunteerRemoval,
+  processDashboardVolunteerRemoval,
   requireRole,
   showUsersPage,
 } from "./controllers/users.js";
@@ -76,6 +79,13 @@ router.get('/login', showLoginForm);
 router.post("/login", processLoginForm);
 router.get("/logout", processLogout);
 router.get('/dashboard', requireLogin, showDashboard);
+router.post("/project/:projectId/volunteer", requireLogin, processVolunteerSignup);
+router.post("/project/:projectId/unvolunteer", requireLogin, processVolunteerRemoval);
+router.post(
+  "/dashboard/project/:projectId/remove-volunteer",
+  requireLogin,
+  processDashboardVolunteerRemoval
+);
 router.get('/users', requireRole("admin"), showUsersPage);
 
 export default router;
